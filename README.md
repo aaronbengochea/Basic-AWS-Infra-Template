@@ -12,6 +12,7 @@ It provisions a serverless and container-based architecture including:
 ---
 
 ## Project Structure
+```
 project/
 ├── bin/
 │   └── cdk-app.ts               # Entry point for CDK app
@@ -36,7 +37,7 @@ project/
 ├── cdk.json                     # CDK app entry (uses ts-node)
 ├── README.md
 └── .gitignore
-
+```
 
 ## Getting Started
 
