@@ -39,12 +39,24 @@ project/
 └── .gitignore
 ```
 
+## Prereq
+
+- Set up your [aws](https://console.aws.amazon.com/?refid=8a8dfafe-2566-4dd7-a0a4-880dd910dfa0) account, 
+save your ``Key ID`` and ``Secret Key`` somewhere safe (on your local machine)
+- add ``AdministratorAccess`` Permission to the admin user.
+
 ## Getting Started
 
 ### Install dependencies
 ```bash
 npm install
 ```
+
+### If you haven't configured AWS cli / haven't installed CDK before:
+```bash
+aws configure
+```
+provide ``Key ID``, ``Secret Key``, and ``Region`` (use the default, usually)
 
 ### Bootstrap your AWS environment
 Run once per AWS account/region:
@@ -53,9 +65,11 @@ make bootstrap
 ```
 
 ### Deploy the stack
+Deploy usually takes ~5 minutes, for AWS to finish setting up
 ```bash
 make deploy
 ```
+**Remember to run ```make destroy``` after you are done** to avoid being charged!
 
 This will build and deploy:
 > - S3 buckets (website + image storage)  
@@ -89,6 +103,7 @@ ECSLoadBalancerDNS = FoodTokStack-ECSConstruct-LB1234567890.us-east-1.elb.amazon
 ```
 
 ### Lambda endpoints
+Found in output following ``ApiGatewayConstructFoodTokApiGatewayEndpoint<HexAddr>``
 ```bash
 curl https://abc123.execute-api.us-east-1.amazonaws.com/prod/hello
 curl -X POST https://abc123.execute-api.us-east-1.amazonaws.com/prod/insert \
@@ -105,10 +120,32 @@ curl -X POST https://abc123.execute-api.us-east-1.amazonaws.com/prod/insertECS \
 ```
 
 ### ECS direct ALB (for debugging)
+Found in output following ``ECSLoadBalancerDNS``
 ```bash
 curl http://FoodTokStack-ECSConstruct-LB1234567890.us-east-1.elb.amazonaws.com/helloECS
 ```
+Note they are unauthenticated http requests
 
+## Example output:
+with application name ``FoodTok``
+```bash
+ ✅  FoodTokStack
+
+✨  Deployment time: 329.53s
+
+Outputs:
+FoodTokStack.ApiGatewayConstructFoodTokApiGatewayEndpointA38F6A38 = https://ovm0d2rgdj.execute-api.us-east-1.amazonaws.com/prod/
+FoodTokStack.ApiGatewayUrl = https://ovm0d2rgdj.execute-api.us-east-1.amazonaws.com/prod/
+FoodTokStack.DynamoDBTableName = FoodTokStack-DdbConstructFoodTokUserTable32A33DA0-1VV9OSB6IIL1V
+FoodTokStack.ECSLoadBalancerDNS = FoodTo-ECSCo-hJP6MR9M6DC7-629113984.us-east-1.elb.amazonaws.com
+FoodTokStack.ImageBucketName = foodtokstack-s3constructfoodtokimagebucket7cbbeb8f-ukh7gx6vslwm
+FoodTokStack.WebsiteBucketURL = http://foodtokstack-s3constructfoodtokwebsitebucket1c923f-hbvi6ahkbllm.s3-website-us-east-1.amazonaws.com
+Stack ARN:
+arn:aws:cloudformation:us-east-1:959762337048:stack/FoodTokStack/c1d78000-ad50-11f0-8ee6-122363093dd3
+
+```
+Lambda endpoints are following ``FoodTokStack.ApiGatewayConstructFoodTokApiGatewayEndpointA38F6A38 ``
+and ECS service endpoints are following ``FoodTokStack.ECSLoadBalancerDNS``, again note they are ``http`` requests, not secure.
 ## Outputs Explained
 
 | Output | Description |
