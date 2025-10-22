@@ -37,7 +37,8 @@ export class ECSConstruct extends Construct {
     });
 
     const container = taskDef.addContainer(`${props.projectPrefix}-Container`, {
-      image: ContainerImage.fromAsset('./', {
+      image: ContainerImage.fromAsset('./ecs_app', {
+        file: 'Dockerfile.ecs',
         platform: Platform.LINUX_AMD64,
       }), 
       environment: {
