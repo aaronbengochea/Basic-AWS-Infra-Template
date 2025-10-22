@@ -1,3 +1,6 @@
+# Local DynamoDB/S3 data
+local/
+
 # Node & CDK build artifacts
 node_modules/
 cdk.out/
