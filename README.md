@@ -171,3 +171,5 @@ pycache/
 - Configure github upload triggers for S3 Frontend and Backend redeploy
 - Configure CloudFront for CDN hosting of your S3 site  
 - Integrate CloudWatch dashboards for monitoring  
+
+<sup>Ren was here</sup>
