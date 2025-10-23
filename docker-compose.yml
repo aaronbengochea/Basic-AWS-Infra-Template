@@ -55,6 +55,7 @@ services:
     build:
       context: ./ecs_app
       dockerfile: Dockerfile.ecs
+    platform: linux/amd64 #added platform flag
     container_name: ecs-app
     environment:
       - IS_LOCAL=true
@@ -78,6 +79,7 @@ services:
     build:
       context: ./ecs_app
       dockerfile: Dockerfile.local_config
+    platform: linux/amd64 #added platform flag
     container_name: local_config
     depends_on:
       dynamo:
@@ -97,6 +99,7 @@ services:
     build:
       context: ./ecs_app
       dockerfile: Dockerfile.seed
+    platform: linux/amd64 #added platform flag
     container_name: local_seed
     depends_on:
       local_config:

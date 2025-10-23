@@ -3,6 +3,7 @@ import boto3
 import os
 from datetime import datetime
 
+
 dynamodb = boto3.resource('dynamodb')
 table = dynamodb.Table(os.environ['TABLE_NAME'])
 
