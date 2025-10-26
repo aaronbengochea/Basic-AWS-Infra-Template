@@ -6,6 +6,8 @@ import { DdbConstruct } from './constructs/ddb';
 import { LambdaConstruct } from './constructs/lambda';
 import { ApiGatewayConstruct } from './constructs/api_gateway';
 import { ECSConstruct } from './constructs/ecs';
+import {CognitoUserPoolsAuthorizer} from "aws-cdk-lib/aws-apigateway";
+import {CognitoConstruct} from "./constructs/cognito";
 
 export class MainStack extends Stack {
   constructor(scope: Construct, id: string, props?: StackProps) {
@@ -27,10 +29,14 @@ export class MainStack extends Stack {
       projectPrefix,
     });
 
+    //instantiated BEFORE api gateway
+    const cognito = new CognitoConstruct(this, 'CognitoConstruct', {projectPrefix})
+
     const api_gateway = new ApiGatewayConstruct(this, 'ApiGatewayConstruct', {
       lambdaFunction: lambda.fn,
       ecsLoadBalancerDns: ecs.loadBalancerDns, 
       projectPrefix,
+        userPool:cognito.userPool,  //pass in user pool as additional param
     });
 
     new cdk.CfnOutput(this, 'ApiGatewayUrl', {

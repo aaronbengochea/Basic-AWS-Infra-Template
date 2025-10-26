@@ -1,11 +1,19 @@
 import { Construct } from 'constructs';
-import { RestApi, LambdaIntegration, Integration, IntegrationType } from 'aws-cdk-lib/aws-apigateway';
+import { RestApi,
+    LambdaIntegration,
+    Integration,
+    IntegrationType,
+    AuthorizationType, //cognito integration
+    CognitoUserPoolsAuthorizer,
+} from 'aws-cdk-lib/aws-apigateway';
 import { Function as LambdaFunction } from 'aws-cdk-lib/aws-lambda';
+import { UserPool } from 'aws-cdk-lib/aws-cognito';
 
 interface ApiGatewayProps {
   projectPrefix: string;
   lambdaFunction: LambdaFunction;
-  ecsLoadBalancerDns?: string; 
+  ecsLoadBalancerDns?: string;
+  userPool: UserPool;
 }
 
 export class ApiGatewayConstruct extends Construct {
@@ -17,12 +25,30 @@ export class ApiGatewayConstruct extends Construct {
     const api = new RestApi(this, `${props.projectPrefix}-ApiGateway`, {
       restApiName: `${props.projectPrefix}-Api`,
       deployOptions: { stageName: 'prod' },
-    });
+    }); //We do not use CORS yet
 
     // Lambda routes
     const lambdaIntegration = new LambdaIntegration(props.lambdaFunction);
-    api.root.addResource('hello').addMethod('GET', lambdaIntegration);
-    api.root.addResource('insert').addMethod('POST', lambdaIntegration);
+
+    //Remember to add cognito bottleneck before all  other functionalities in cdk main stack
+    const authorizer = new CognitoUserPoolsAuthorizer(this, `${props.projectPrefix}-Authorizer`, {
+          cognitoUserPools: [props.userPool],
+          authorizerName: `${props.projectPrefix}-CognitoAuthorizer`,
+      });
+
+    //for now, authorize both requests
+    api.root.addResource('hello').addMethod('GET', lambdaIntegration,
+        {
+            authorizationType:AuthorizationType.COGNITO,
+            authorizer,
+        }
+        );
+    api.root.addResource('insert').addMethod('POST', lambdaIntegration,
+        {
+            authorizationType:AuthorizationType.COGNITO,
+            authorizer,
+        }
+        );
 
     // ECS routes (proxy integration through ALB)
     if (props.ecsLoadBalancerDns) {
@@ -31,6 +57,8 @@ export class ApiGatewayConstruct extends Construct {
         integrationHttpMethod: 'ANY',
         uri: `http://${props.ecsLoadBalancerDns}`,
       });
+
+      //can add authorization for ECS commands too in the future.
 
       api.root.addResource('helloECS').addMethod('GET', ecsIntegration);
       api.root.addResource('insertECS').addMethod('POST', ecsIntegration);
