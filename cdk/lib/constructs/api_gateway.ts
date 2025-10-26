@@ -41,6 +41,7 @@ export class ApiGatewayConstruct extends Construct {
         {
             authorizationType:AuthorizationType.COGNITO,
             authorizer,
+            //oauchScopes: ['api/hello']    //future differentiation of restaurant owner vs regular user
         }
         );
     api.root.addResource('insert').addMethod('POST', lambdaIntegration,

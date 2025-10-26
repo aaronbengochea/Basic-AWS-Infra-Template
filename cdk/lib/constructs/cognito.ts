@@ -24,7 +24,16 @@ export class CognitoConstruct extends Construct {
             },
             passwordPolicy: { minLength: 8, requireDigits: true, requireLowercase: true, requireUppercase: true, requireSymbols: false },
             accountRecovery: AccountRecovery.EMAIL_ONLY,
+            //       passwordPolicy: {
+            //         minLength: 8,
+            //         requireDigits: true,
+            //         requireLowercase: true,
+            //         requireUppercase: true,
+            //         requireSymbols: false,
+            //       },
+            //the verification email stuff is default template code.
         });
+
 
         this.userPoolClient = this.userPool.addClient(`${props.projectPrefix}-UserPoolClient`, {
             userPoolClientName: `${props.projectPrefix}-WebClient`,
@@ -42,6 +51,7 @@ export class CognitoConstruct extends Construct {
             preventUserExistenceErrors: true,
             enableTokenRevocation: true,
             generateSecret: false, // public web/mobile clients shouldn’t have a client secret
+            //we will hate secret anyway trust me
         });
     }
 }

@@ -44,6 +44,24 @@ export class MainStack extends Stack {
       description: 'Invoke your Lambda endpoints',
     });
 
+      new cdk.CfnOutput(this, 'UserPoolId', {
+          value: cognito.userPool.userPoolId,
+          exportName: `${projectPrefix}-UserPoolId`,
+          description: 'generated user pool ID',
+      });
+
+      new cdk.CfnOutput(this, 'UserPoolClientId', {
+          value: cognito.userPoolClient.userPoolClientId,
+          exportName: `${projectPrefix}-UserPoolClientId`,
+            description: 'generated user pool client ID',
+      });
+
+      new cdk.CfnOutput(this, 'AwsRegion', {
+          value: this.region,
+          exportName: `${projectPrefix}-Region`,
+            description: "should be us-east-1 by default, but verbosity helps debug"
+      });
+
     new cdk.CfnOutput(this, 'ECSLoadBalancerDNS', {
       value: ecs.loadBalancerDns,
       description: 'Public ALB endpoint for ECS Flask app',
