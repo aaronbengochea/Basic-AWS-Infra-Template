@@ -56,6 +56,15 @@ deploy:
 	@echo "Deploying stack $(APP_NAME)..."
 	$(CDK_CMD) deploy $(APP_NAME) --require-approval never --profile $(PROFILE)
 
+	@echo "Running Lambda test-runner (currently only E2E)..."
+    	# Fetch the function name from CloudFormation exports
+    	FN_NAME=$$(aws cloudformation list-exports --profile $(PROFILE) \
+    	  --query "Exports[?Name=='$(PROJECT_PREFIX)-TestRunnerFnName'].Value | [0]" --output text); \
+    	echo "Invoking $$FN_NAME..."; \
+    	aws lambda invoke --function-name $$FN_NAME --profile $(PROFILE) --cli-binary-format raw-in-base64-out \
+    	  --payload '{}' /tmp/test-output.json >/dev/null; \
+    	cat /tmp/test-output.json | jq .
+
 # ---------------------------
 # Teardown
 # ---------------------------
