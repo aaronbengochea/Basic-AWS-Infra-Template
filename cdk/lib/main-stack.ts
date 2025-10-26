@@ -8,6 +8,7 @@ import { ApiGatewayConstruct } from './constructs/api_gateway';
 import { ECSConstruct } from './constructs/ecs';
 import {CognitoUserPoolsAuthorizer} from "aws-cdk-lib/aws-apigateway";
 import {CognitoConstruct} from "./constructs/cognito";
+import { TestRunnerConstruct } from './constructs/test_runner';
 
 export class MainStack extends Stack {
   constructor(scope: Construct, id: string, props?: StackProps) {
@@ -38,6 +39,15 @@ export class MainStack extends Stack {
       projectPrefix,
         userPool:cognito.userPool,  //pass in user pool as additional param
     });
+
+      const testRunner = new TestRunnerConstruct(this, 'TestRunner', {
+          projectPrefix,
+          userPool: cognito.userPool,
+          userPoolClient: cognito.userPoolClient,
+          testEmail: 'testuser@example.com',      // optional
+          testPassword: 'P@ssword1234',           // optional
+          cleanupUser: true,                      // optional
+      });
 
     new cdk.CfnOutput(this, 'ApiGatewayUrl', {
       value: api_gateway.apiUrl,
@@ -81,6 +91,12 @@ export class MainStack extends Stack {
       value: ddb.table.tableName,
       description: 'DynamoDB Table Name',
     });
+
+        //just for makefile use
+      new cdk.CfnOutput(this, 'TestRunnerFnName', {
+          value: testRunner.fn.functionName,
+          exportName: `${projectPrefix}-TestRunnerFnName`,
+      });
     
   }
 }
