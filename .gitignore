@@ -8,6 +8,7 @@ package-lock.json
 
 # Python virtual environments (if used for Lambda or ECS local testing)
 venv/
+.venv
 .env/
 __pycache__/
 *.pyc
@@ -30,3 +31,6 @@ cdk/lambda/lambda.zip
 # System files
 Thumbs.db
 .DS_Store
+
+# test result record
+test-output.json
