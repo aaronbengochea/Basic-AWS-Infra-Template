@@ -65,10 +65,17 @@ deploy:
 	fi; \
 	echo "Invoking $$FN_NAME..."; \
 	aws lambda invoke --function-name $$FN_NAME --profile $(PROFILE) --cli-binary-format raw-in-base64-out \
-	  --payload '{}' ./test-output.json >/dev/null; \
+	  --payload '{}' ./tests/test-output.json >/dev/null; \
 	echo "Lambda returned (stored in test-output.json in project root dir):"; \
 	cat ./test-output.json | jq .
 
+# ---------------------------
+# verification: can also manually run from tests/run_api_from_test_output.py
+# ---------------------------
+
+verify:
+	@echo "Verifying deployed API via test-output.json..."
+	python3 tests/run_api_from_test_output.py
 
 # ---------------------------
 # Teardown
