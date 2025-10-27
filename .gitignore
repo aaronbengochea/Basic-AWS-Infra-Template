@@ -30,3 +30,6 @@ cdk/lambda/lambda.zip
 # System files
 Thumbs.db
 .DS_Store
+
+# test result record
+test-output.json

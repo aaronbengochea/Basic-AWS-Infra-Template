@@ -39,7 +39,7 @@ def lambda_handler(event, context):
     cf = session.client("cloudformation")
 
     region = _get_export(cf, f"{PROJECT_PREFIX}-Region")
-    api_url = _get_export(cf, f"{PROJECT_PREFIX}-ApiUrl")
+    api_url = _get_export(cf, f"{PROJECT_PREFIX}-ApiGatewayUrl")    # note the e2e is on lambda apis only for now
     user_pool_id = _get_export(cf, f"{PROJECT_PREFIX}-UserPoolId")
     client_id = _get_export(cf, f"{PROJECT_PREFIX}-UserPoolClientId")
 

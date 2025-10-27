@@ -51,7 +51,8 @@ export class MainStack extends Stack {
 
     new cdk.CfnOutput(this, 'ApiGatewayUrl', {
       value: api_gateway.apiUrl,
-      description: 'Invoke your Lambda endpoints',
+        exportName: `${projectPrefix}-ApiGatewayUrl`,
+        description: 'Invoke your Lambda endpoints',
     });
 
       new cdk.CfnOutput(this, 'UserPoolId', {

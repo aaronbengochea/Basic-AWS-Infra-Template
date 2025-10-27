@@ -1,7 +1,7 @@
 # ---------------------------
 # AWS CDK Project Makefile
 # ---------------------------
-
+PROJECT_PREFIX ?= FoodTok
 APP_NAME = FoodTokStack
 CDK_CMD = npx cdk
 AWS_REGION ?= us-east-1
@@ -57,13 +57,18 @@ deploy:
 	$(CDK_CMD) deploy $(APP_NAME) --require-approval never --profile $(PROFILE)
 
 	@echo "Running Lambda test-runner (currently only E2E)..."
-    	# Fetch the function name from CloudFormation exports
-    	FN_NAME=$$(aws cloudformation list-exports --profile $(PROFILE) \
-    	  --query "Exports[?Name=='$(PROJECT_PREFIX)-TestRunnerFnName'].Value | [0]" --output text); \
-    	echo "Invoking $$FN_NAME..."; \
-    	aws lambda invoke --function-name $$FN_NAME --profile $(PROFILE) --cli-binary-format raw-in-base64-out \
-    	  --payload '{}' /tmp/test-output.json >/dev/null; \
-    	cat /tmp/test-output.json | jq .
+	FN_NAME=$$(aws cloudformation list-exports --profile $(PROFILE) \
+	  --query "Exports[?Name=='$(PROJECT_PREFIX)-TestRunnerFnName'].Value | [0]" --output text); \
+	if [ -z "$$FN_NAME" ] || [ "$$FN_NAME" = "None" ]; then \
+	  echo "ERROR: Could not find export $(PROJECT_PREFIX)-TestRunnerFnName. Did you add CfnOutput and deploy?"; \
+	  exit 1; \
+	fi; \
+	echo "Invoking $$FN_NAME..."; \
+	aws lambda invoke --function-name $$FN_NAME --profile $(PROFILE) --cli-binary-format raw-in-base64-out \
+	  --payload '{}' ./test-output.json >/dev/null; \
+	echo "Lambda returned (stored in test-output.json in project root dir):"; \
+	cat ./test-output.json | jq .
+
 
 # ---------------------------
 # Teardown
@@ -90,7 +95,7 @@ help:
 	@echo "  make install     	- Install dependencies"
 	@echo "  make bootstrap   	- Bootstrap CDK environment"
 	@echo "  make synth       	- Synthesize CloudFormation template"
-	@echo "  make deploy      	- Deploy the stack"
+	@echo "  make deploy      	- Deploy the stack, run e2e test with cognito"
 	@echo "  make destroy     	- Destroy the stack"
 	@echo "  make clean       	- Remove local build artifacts"
 	@echo "  make update_lambda	- Remove local build artifacts"
