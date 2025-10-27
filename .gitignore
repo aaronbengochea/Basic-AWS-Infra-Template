@@ -8,6 +8,7 @@ package-lock.json
 
 # Python virtual environments (if used for Lambda or ECS local testing)
 venv/
+.venv
 .env/
 __pycache__/
 *.pyc

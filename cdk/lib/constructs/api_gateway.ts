@@ -28,13 +28,16 @@ export class ApiGatewayConstruct extends Construct {
     }); //We do not use CORS yet
 
     // Lambda routes
-    const lambdaIntegration = new LambdaIntegration(props.lambdaFunction);
+    const lambdaIntegration = new LambdaIntegration(props.lambdaFunction,{ proxy: true });  //explicit proxy enabling for tests
 
     //Remember to add cognito bottleneck before all  other functionalities in cdk main stack
     const authorizer = new CognitoUserPoolsAuthorizer(this, `${props.projectPrefix}-Authorizer`, {
           cognitoUserPools: [props.userPool],
           authorizerName: `${props.projectPrefix}-CognitoAuthorizer`,
       });
+
+    //explicit attach
+      authorizer._attachToApi(api);
 
     //for now, authorize both requests
     api.root.addResource('hello').addMethod('GET', lambdaIntegration,
